@@ -1,0 +1,36 @@
+.inline-field { display: flex; align-items: center; gap: 4px; min-width: 105px; }
+.inline-field input, .inline-field select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ada0d5;
+  border-radius: 4px;
+  padding: 4px 6px;
+  background: #fff;
+  color: #282338;
+  font: inherit;
+}
+.inline-field input:focus, .inline-field select:focus { outline: 2px solid #765bca; outline-offset: 0; }
+.inline-field .inline-null {
+  border: 1px solid #e2ddec;
+  border-radius: 4px;
+  padding: 4px;
+  background: #fff;
+  color: #645875;
+  font: 10px 'JetBrains Mono Variable', monospace;
+  cursor: pointer;
+}
+.inline-null[aria-pressed="true"] { color: #483390; background: #ede8fa; }
+.data-grid .inline-row-active td { background: #f4effc; }
+.data-grid .inline-row-active .row-actions { min-width: max-content; }
+.data-grid .inline-editable-cell { cursor: text; }
+.cell-button.inline-apply { color: #386c52; }
+.inline-delete-label { margin-right: 4px; color: #8b3a50; font-size: 11px; }
+.inline-grid-error {
+  margin: 0;
+  padding: 9px 14px;
+  border-bottom: 1px solid #edced7;
+  background: #fcf0f3;
+  color: #8e3145;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}

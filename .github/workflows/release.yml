@@ -19,10 +19,13 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/Table.Manners/Client/package-lock.json
       - run: dotnet build -c Release
-      - name: Test
-        if: hashFiles('tests/**/*Tests.cs') != ''
-        run: dotnet test -c Release --no-build
+      - run: dotnet test -c Release --no-build
       - run: dotnet pack src/Table.Manners -c Release --no-build -o artifacts
       - run: gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg --verify-tag --generate-notes
         env:
