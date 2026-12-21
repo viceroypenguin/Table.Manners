@@ -10,10 +10,58 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
+    <ClientDirectory>$(MSBuildProjectDirectory)/Client</ClientDirectory>
+    <ClientBuildStamp>$(BaseIntermediateOutputPath)table-manners-client.stamp</ClientBuildStamp>
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="linq2db" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
     <None Include="../../readme.md" Pack="true" PackagePath="/" />
+    <None Include="$(ClientDirectory)/dist/THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+    <ClientSource Include="$(ClientDirectory)/index.html;$(ClientDirectory)/package*.json;$(ClientDirectory)/src/**;$(ClientDirectory)/public/**;$(ClientDirectory)/*.ts;$(ClientDirectory)/tsconfig*.json" />
   </ItemGroup>
+
+  <Target Name="RestoreTableMannersClient"
+    Inputs="$(ClientDirectory)/package.json;$(ClientDirectory)/package-lock.json"
+    Outputs="$(ClientDirectory)/node_modules/.package-lock.json"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' == 'true'">
+    <Exec Command="npm ci" WorkingDirectory="$(ClientDirectory)" />
+  </Target>
+
+  <Target Name="BuildTableMannersClient"
+    BeforeTargets="DispatchToInnerBuilds"
+    DependsOnTargets="RestoreTableMannersClient"
+    Inputs="@(ClientSource);$(MSBuildProjectFullPath)"
+    Outputs="$(ClientBuildStamp);$(ClientDirectory)/dist/index.html;$(ClientDirectory)/dist/THIRD-PARTY-NOTICES.md"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' == 'true'">
+    <Exec Command="npm run build" WorkingDirectory="$(ClientDirectory)" />
+    <Touch Files="$(ClientBuildStamp)" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="EnsureTableMannersClient"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true'">
+    <MSBuild Projects="$(MSBuildProjectFullPath)"
+      Targets="BuildTableMannersClient"
+      BuildInParallel="false"
+      RemoveProperties="TargetFramework" />
+  </Target>
+
+  <Target Name="IncludeTableMannersClient"
+    BeforeTargets="AssignTargetPaths"
+    DependsOnTargets="EnsureTableMannersClient"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true'">
+    <ItemGroup>
+      <EmbeddedResource Include="$(ClientDirectory)/dist/index.html"
+        LogicalName="TableManners.Client.index.html" />
+      <EmbeddedResource Include="$(ClientDirectory)/dist/favicon.svg"
+        Condition="Exists('$(ClientDirectory)/dist/favicon.svg')"
+        LogicalName="TableManners.Client.favicon.svg" />
+      <_TableMannersClientAsset Include="$(ClientDirectory)/dist/assets/*" />
+      <EmbeddedResource Include="@(_TableMannersClientAsset)"
+        LogicalName="TableManners.Client.assets.%(_TableMannersClientAsset.Filename)%(_TableMannersClientAsset.Extension)" />
+    </ItemGroup>
+  </Target>
 </Project>

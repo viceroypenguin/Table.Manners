@@ -10,3 +10,8 @@ updates:
     schedule:
       interval: weekly
     rebase-strategy: auto
+  - package-ecosystem: npm
+    directory: "/src/Table.Manners/Client"
+    schedule:
+      interval: weekly
+    rebase-strategy: auto
